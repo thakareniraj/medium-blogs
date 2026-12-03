@@ -1,0 +1,64 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Medium paste</title><style>body{max-width:700px;margin:40px auto;font-family:Georgia,serif;line-height:1.6}img{max-width:100%}</style></head><body>
+<h1 id="ai-evaluation-explained-precision-recall-f1-and-beyond">AI Evaluation Explained: Precision, Recall, F1, and Beyond</h1>
+<p><em>How to actually measure whether your LLM, RAG pipeline, or AI agent is working — without relying on vibes.</em></p>
+<p><img src="images/cover.png" alt="Cover illustration showing the three pillars of AI evaluation: Precision and Recall, RAG Faithfulness, and Agent pass@k reliability"></p>
+<p><em>Modern AI evaluation combines classic retrieval metrics (Precision, Recall, F1) with LLM faithfulness checks and multi-run agent reliability.</em></p>
+<p><strong>Table of contents</strong></p>
+<ul><li><a href="#why-it-looks-good-to-me-breaks-in-production">Why "it looks good to me" breaks in production</a></li><li><a href="#1-what-is-ai-evaluation">1. What is AI evaluation?</a></li><li><a href="#2-why-plain-accuracy-lies-to-you">2. Why plain accuracy lies to you</a></li><li><a href="#3-precision-recall-and-f1-in-plain-english">3. Precision, Recall, and F1 in plain English</a></li><li><a href="#4-the-three-layers-of-modern-ai-evaluation">4. The three layers of modern AI evaluation</a></li><li><a href="#5-evaluating-rag-context-precision-context-recall-and-faithfulness">5. Evaluating RAG: Context Precision, Context Recall, and Faithfulness</a></li><li><a href="#6-evaluating-ai-agents-passk-vs-passk">6. Evaluating AI Agents: pass@k vs. pass^k</a></li><li><a href="#7-how-to-actually-grade-outputs-code-llm-as-a-judge-humans">7. How to actually grade outputs (Code, LLM-as-a-Judge, Humans)</a></li><li><a href="#8-which-metric-should-you-optimize-first">8. Which metric should you optimize first?</a></li></ul>
+<hr>
+<h2 id="why-it-looks-good-to-me-breaks-in-production">Why "it looks good to me" breaks in production</h2>
+<p>You tweak a system prompt, test three questions in your browser, see nice answers, and push to production. Two hours later, a user reports that the bot missed an obvious policy page or invented a refund rule that doesn't exist.</p>
+<p>That is why <strong>AI evaluation</strong> (running repeatable, automated checks against a test set every time you change a prompt, retriever, or model) matters so much. Here is how core metrics like <strong>Precision</strong>, <strong>Recall</strong>, and <strong>F1</strong> actually work in AI apps, how they extend to RAG and agents, and which metric to care about first.</p>
+<hr>
+<h2 id="1-what-is-ai-evaluation">1. What is AI evaluation?</h2>
+<p><strong>AI evaluation</strong> (usually called <strong>evals</strong>) is the practice of measuring how well an AI system performs on a fixed set of real test cases instead of eyeballing a handful of chats.</p>
+<p>In normal software, unit tests are binary: <code>add(2, 2)</code> either returns <code>4</code> or fails. AI outputs are probabilistic and messy, so evals score <em>how often</em> your retriever grabs the right documents, <em>how faithful</em> the LLM stays to those documents, and <em>how reliably</em> an agent finishes a multi-step job.</p>
+<hr>
+<h2 id="2-why-plain-accuracy-lies-to-you">2. Why plain accuracy lies to you</h2>
+<p>The first metric most beginners reach for is <strong>accuracy</strong> (percentage of answers the model got right). On balanced toy datasets, accuracy works fine. On real production problems, it hides disasters.</p>
+<p>Take a fraud-detection or toxic-message filter where only 1% of incoming traffic is actually bad. A broken model that blindly predicts "safe" on every single message scores <strong>99% accuracy</strong> while missing 100% of real fraud. Whenever false alarms and missed cases carry different costs, accuracy stops telling the truth — which is why <strong>Precision</strong> and <strong>Recall</strong> exist.</p>
+<hr>
+<h2 id="3-precision-recall-and-f1-in-plain-english">3. Precision, Recall, and F1 in plain English</h2>
+<p>Skip the dry textbook equations and think of a <strong>metal detector at airport security</strong>:</p>
+<ul><li><strong>Precision</strong> asks: <em>When the detector beeps, how often was it actually a real threat?</em> High precision means very few false alarms (you aren't pulling innocent travelers out of line).</li><li><strong>Recall</strong> asks: <em>Out of all the real threats walking through the gate, how many did the detector catch?</em> High recall means very few misses (nothing dangerous slips past).</li></ul>
+<p>Now look at how that exact same trade-off shows up in a <strong>RAG (Retrieval-Augmented Generation)</strong> search step. Suppose your knowledge base holds <strong>10 documents</strong> that actually answer a user's question. Your retriever returns <strong>8 documents</strong>, and <strong>6</strong> of them are genuinely relevant:</p>
+<p><img src="images/fig1_precision_recall.png" alt="Worked example showing Precision (6/8 = 75%), Recall (6/10 = 60%), and F1 (66.7%) on a RAG retrieval query"></p>
+<p><em>Worked example (illustrative numbers): Precision measures how clean your returned results are (6/8 = 75%), while Recall measures how much of the true answer set you actually found (6/10 = 60%).</em></p>
+<ul><li><strong>Precision = 6 / 8 = 75%.</strong> Two of the eight chunks were noise that wastes context tokens and can distract the LLM.</li><li><strong>Recall = 6 / 10 = 60%.</strong> Four relevant documents were never retrieved, so the LLM cannot possibly mention facts inside them.</li><li><strong>F1 Score = 66.7%.</strong> F1 is the harmonic mean of Precision and Recall — one balanced number that punishes you if <em>either</em> precision or recall collapses. You can't cheat F1 by returning all 10,000 documents in your database (100% recall, terrible precision) or by returning only 1 ultra-safe document (100% precision, terrible recall).</li></ul>
+<hr>
+<h2 id="4-the-three-layers-of-modern-ai-evaluation">4. The three layers of modern AI evaluation</h2>
+<p>Precision and Recall alone are not enough once an LLM generates free-form text or calls tools. Modern production teams evaluate across three distinct layers:</p>
+<p><img src="images/fig2_eval_layers.png" alt="Diagram showing the three layers of modern AI evaluation: Retrieval and Classification, Generation Quality, and Agent End-to-End Reliability"></p>
+<p><em>Each layer catches a different failure mode: retrieval metrics catch missing docs, generation metrics catch hallucinations, and agent metrics catch broken tool loops.</em></p>
+<p>If you only grade the final chat message, you can't tell <em>why</em> an answer failed. Separating retrieval checks from generation checks tells you immediately whether to fix your search index or fix your prompt.</p>
+<hr>
+<h2 id="5-evaluating-rag-context-precision-context-recall-and-faithfulness">5. Evaluating RAG: Context Precision, Context Recall, and Faithfulness</h2>
+<p>Frameworks like <strong>RAGAS</strong> popularized splitting RAG evaluation into two halves so you can debug them independently:</p>
+<p><strong>Context Precision (Retrieval Precision).</strong> Did your vector or hybrid search put the relevant chunks at the top, or did it stuff the prompt with unrelated paragraphs? If Context Precision is low, your LLM wastes tokens reading noise and gets confused. <em>(Ranking metrics like <strong>MRR</strong> and <strong>NDCG</strong> go one step further by checking whether the best chunk landed at rank #1 instead of rank #8.)</em></p>
+<p><strong>Context Recall (Retrieval Recall).</strong> Did the retrieved chunks contain all the facts needed to answer the question? If Context Recall is low, upgrading to a smarter LLM won't fix the bug — the missing fact was never in the prompt to begin with.</p>
+<p><strong>Faithfulness (Groundedness).</strong> Once the LLM writes an answer, can every claim in that answer be traced directly back to the retrieved chunks? Low faithfulness means the model is hallucinating facts from its training weights instead of sticking to your source docs.</p>
+<p><strong>Answer Relevance.</strong> Even a faithful answer can be useless if it dodges the user's actual question. Answer Relevance checks whether the reply directly addresses what the user asked.</p>
+<hr>
+<h2 id="6-evaluating-ai-agents-passk-vs-passk">6. Evaluating AI Agents: pass@k vs. pass^k</h2>
+<p>When an AI agent runs a 10-step coding or support workflow, running a test once isn't enough because LLMs are non-deterministic. An agent might pass on Monday and fail the exact same task on Tuesday.</p>
+<p>In Anthropic's engineering guide <em>Demystifying Evals for AI Agents</em>, two multi-trial metrics separate "cool demo" from "production ready":</p>
+<ul><li><strong>pass@k (best-case capability):</strong> The odds that an agent succeeds <strong>at least once</strong> in <code>k</code> attempts. If you give a coding agent 3 tries and a human picks the working patch, <code>pass@3</code> tells you whether the model is capable of solving the problem at all.</li><li><strong>pass^k (consistency):</strong> The odds that an agent succeeds on <strong>every single one</strong> of <code>k</code> consecutive tries. If a single run succeeds 80% of the time, <code>pass^3</code> drops to roughly 51% (0.8 cubed). For unattended customer support or billing automation, consistency matters far more than a lucky one-off win.</li></ul>
+<p>Alongside <code>pass@k</code> and <code>pass^k</code>, track <strong>tool-call accuracy</strong> (did the agent pick the right function with valid JSON arguments?), <strong>step count</strong>, and <strong>token cost per resolved task</strong>.</p>
+<hr>
+<h2 id="7-how-to-actually-grade-outputs-code-llm-as-a-judge-humans">7. How to actually grade outputs (Code, LLM-as-a-Judge, Humans)</h2>
+<p>Collecting 30 to 50 real test cases (your <strong>golden dataset</strong>) is step one. Grading them cleanly is step two, and Anthropic's eval guide groups graders into three practical tiers:</p>
+<p><strong>Deterministic code graders.</strong> Use plain code wherever possible: exact JSON schema checks, regex checks, unit tests for generated code, or verifying that a database row actually updated. Code graders are fast, free, and 100% repeatable.</p>
+<p><strong>LLM-as-a-Judge.</strong> When there is no single "exact string" answer (like grading Faithfulness, tone, or summary quality), a separate LLM scores the output against a strict rubric — ideally binary pass/fail or a tight 1-to-3 scale rather than a fuzzy 1-to-10 rating. Watch out for judge bias: LLM judges often favor longer, more polite answers even when they are subtly wrong, so calibrate your judge against 20 human-labeled examples first.</p>
+<p><strong>Human review.</strong> Humans don't scale to 5,000 runs a night, yet they are essential for building your initial golden dataset, auditing judge drift, and inspecting weird edge cases that automated scores miss.</p>
+<hr>
+<h2 id="8-which-metric-should-you-optimize-first">8. Which metric should you optimize first?</h2>
+<p>You almost never maximize Precision and Recall equally at the same time — tightening a threshold raises one and lowers the other. Pick the metric that matches the real cost of getting it wrong:</p>
+<p><img src="images/fig3_decision_guide.png" alt="Decision flowchart routing between optimizing Recall, Precision, F1 plus Faithfulness, and pass^k Agent Reliability"></p>
+<p><em>Match your primary metric to your biggest failure cost: optimize Recall when misses are dangerous, Precision when false alarms hurt, and pass^k when unattended agents must be consistent.</em></p>
+<p>If you haven't built an eval suite yet, don't wait for a fancy platform. Export 25 real user queries into a CSV or JSON file, write down what a good answer (or right retrieved doc) looks like, and run that check before every prompt change. Even a tiny 25-case eval catches regressions that eyeballs miss every time.</p>
+<p><em>[Author's note: add 2–3 sentences here about a real prompt or RAG change that looked fine in manual testing until an eval caught a drop in Recall, Precision, or Faithfulness.]</em></p>
+<hr>
+<p>Hey, I'm Niraj Thakare 👋</p>
+<p>I've been working in the AI space for about 2 years, mostly figuring out how to make AI systems useful in the real world. I spend a lot of my time with LLMs, RAG and practical AI applications. I'm less into heavy theory and more into building things people can actually use, without breaking everything on day one.</p>
+<p>You can connect with me on <a href="https://www.linkedin.com/in/niraj-thakare-953571222/">LinkedIn</a>, and if you have any suggestions, feel free to send them to my <a href="mailto:nirajthakare26@gmail.com">email</a>. Adios, amigo!</p>
+</body></html>

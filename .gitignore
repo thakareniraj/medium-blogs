@@ -1,0 +1,20 @@
+# macOS & OS clutter
+.DS_Store
+._*
+
+# Python & environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+
+# Temporary GIF rendering frames
+**/images/frames/
+
+# Local non-blog / legacy workspace folders (kept locally, excluded from GitHub)
+ai_interview_material/
+ai checked issues/
+suggestion.md/
+ai_agent_evaluation_blog/
