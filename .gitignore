@@ -10,10 +10,13 @@ venv/
 .env
 .env.*
 
-# Temporary GIF rendering frames
+# Temporary GIF rendering frames & test visual outputs
 **/images/frames/
+tmp_visual_test/
 
 # Local non-blog / legacy workspace folders (kept locally, excluded from GitHub)
+blogs/
+topics_to_post/
 ai_interview_material/
 ai checked issues/
 suggestion.md/

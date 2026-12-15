@@ -41,4 +41,4 @@ Do not use:
 - Concrete nouns, real tool/payload examples, and contractions (`it's`, `don't`, `you'll`).
 - Short honest opinions ("I wouldn't use it here." "This part trips people up.").
 - Direct address ("you") and occasional admissions of trade-offs or uncertainty.
-- A clearly marked `[Author's note: ...]` placeholder in the closing for the author's real experience.
+- **Never insert `[Author's note: ...]` or experience placeholders into the article body.** Only include personal anecdotes if the author explicitly provides them.

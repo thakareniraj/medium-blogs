@@ -18,8 +18,9 @@ python3 tools/md_to_medium_html.py blogs/<slug>/post.md blogs/<slug>/post.html
 - Keep snippets short (<30 lines), use environment variables (never hardcoded secrets), use placeholder model names/endpoints, and label clearly as runnable or "illustrative — check your provider's docs".
 
 ## SEO & Medium Distribution
-- **Title:** Under ~65 characters; front-load the primary search phrase engineers actually type (e.g., `"How vLLM Works: ..."`, `"AI Agents vs. Agentic AI: ..."`).
-- **Subtitle:** Concrete reader benefit.
+For full title, subtitle, and tag generation/auditing, follow **`references/titles_and_tags.md`**:
+- **Title:** Under ~60 characters, strongest words first, honest (no `"eliminate"`, `"guaranteed"`, `"zero"`, `"secret"`, `"you won't believe"`), no ALL CAPS, no emoji, max one `?` or `:`, echoes thumbnail text when present.
+- **Subtitle:** One sentence, 12–20 words, adds new info (benefit, method, or audience) without repeating the title.
 - **First 150 words:** Include the main term and its plain-language definition.
-- **5 Medium tags (in Author notes):** Use a **2 Broad + 2 Mid-tier + 1 Niche** mix (avoid wasting slots on ultra-low-follower tags; keep niche terms in the title/headings for Google SEO).
-- **Optional Medium Story SEO settings (in Author notes):** Include a recommended SEO Title (<60 chars), Meta Description (<155 chars), and clean URL slug.
+- **5 Medium tags (in Author notes):** Use **1 Broad + 2 Mid-level + 2 Specific** real Medium tags (remind the author to verify current follower counts).
+- **Optional Medium Story SEO settings (in Author notes):** Recommended SEO Title (<60 chars), Meta Description (<155 chars), and clean URL slug.

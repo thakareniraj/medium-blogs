@@ -38,5 +38,6 @@ Act as a senior editorial designer creating ONE original, high-click-through thu
 
 ## How to Build
 1. Create one self-contained HTML file (saved in `blogs/<slug>/images/src/cover.html`) with absolute-positioned `div`s and inline SVG brush strokes + `feTurbulence` paper grain.
-2. Render with headless Chrome at 2× scale (`--headless=new --force-device-scale-factor=2 --window-size=1400,788 --screenshot=...`) to output `blogs/<slug>/images/cover.png` (`2800x1576`).
-3. Visually inspect the rendered PNG (including checking legibility at small ~160px feed size) and regenerate if anything is clipped, crowded, or misaligned.
+2. **CRITICAL SVG RULE:** Always put quotes around every SVG attribute value (e.g., `filter="url(#n)"`, `seed="7"`). Unquoted values make the filter fail and render the image black.
+3. Render with Playwright Chromium (`device_scale_factor=2`) or headless Chrome (`--headless=new --force-device-scale-factor=2 --window-size=1400,788 --screenshot=...`) to output `blogs/<slug>/images/cover.png` (`2800x1576`).
+4. Visually inspect the rendered PNG (confirm warm cream `#F2ECDF` background, not black/transparent, and check legibility at ~160px feed width) and regenerate if anything looks off.
