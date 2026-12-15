@@ -13,9 +13,9 @@ If a topic-specific prompt conflicts with any rule here, the topic instruction w
 
 Read each reference when you reach its phase:
 - **Phase 1–2 (Research & Drafting):** [references/voice_and_honesty.md](references/voice_and_honesty.md)
-- **Phase 3a (Thumbnails & Covers):** [references/thumbnail_cover.md](references/thumbnail_cover.md)
-- **Phase 3b (In-Article Diagrams & GIFs):** [references/diagrams_and_gifs.md](references/diagrams_and_gifs.md)
-- **Phase 4 (Formatting, HTML & SEO):** [references/medium_and_seo.md](references/medium_and_seo.md)
+- **Phase 3 (Diagrams & GIFs):** [references/diagrams_and_gifs.md](references/diagrams_and_gifs.md)
+- **Phase 4a (Medium Formatting & HTML):** [references/medium_and_seo.md](references/medium_and_seo.md)
+- **Phase 4b (Titles, Subtitles & Tags):** [references/titles_and_tags.md](references/titles_and_tags.md)
 - **Phase 5 (Final Audit):** [references/evaluator_checklist.md](references/evaluator_checklist.md)
 
 ## Default Audience
@@ -60,7 +60,7 @@ Use `##` for numbered main sections, `###` for unnumbered sub-sections, and `---
 8. **`## 6. Architecture of X`**: Architecture diagram + plain-text explanation right under it.
 9. **`## 7. Components of X`**: One-line lead-in + numbered quick list (`Name — one-line job`), then short explanations with concrete examples.
 10. **Topic-specific numbered sections**: Worked example, short illustrative code (<30 lines, env vars, check-docs note) if helpful, comparison/decision guide, mandatory **"Where X doesn't fit"**, and **"What to verify before you commit"**.
-11. **`## N. Closing`**: 2–4 sentences with one concrete next step (no recap) + marked placeholder for the author's real experience.
+11. **`## N. Closing`**: 2–4 sentences with one concrete next step (no recap, and **no** `[Author's note: ...]` placeholders — only include personal stories if the author provides them).
 12. **`---` + Author footer** (verbatim from `tools/footer.md`, not in TOC).
 13. **`---` + `## Author notes`** (stripped from HTML): unverified/changing facts, hypotheticals/simulations, where to add firsthand experience, 5 Medium tags + SEO title/description, and a dedicated **Image captions & descriptions** section at the end (copy-pasteable caption + description/alt text for every image, in order of appearance).
 
